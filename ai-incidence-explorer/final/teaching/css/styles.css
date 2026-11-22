@@ -1,0 +1,838 @@
+/*
+ * styles.css — AIID risk composition (teaching edition)
+ *
+ * ORGANIZATION
+ *   §1 Design tokens (colors as custom properties; light, dark, forced theme)
+ *   §2 Base and accessibility utilities
+ *   §3 Page header and sticky domain bar
+ *   §4 Sections, figures and the Overview grid
+ *   §5 Readout card
+ *   §6 Disclosure widgets and data tables
+ *   §7 Explain view (subdomain rows, detail panel)
+ *   §8 Verify section and footer
+ *   §9 Motion, small screens, high-contrast mode
+ *
+ * KEY IDEA: no color value appears outside §1. Every rule uses var(--token).
+ * Switching to dark mode only redefines the tokens; no other rule changes.
+ * The SVG charts use the same tokens (fill="var(--c-mal)"), so JavaScript
+ * never needs to know which theme is active.
+ */
+/* ═══════════════════════════════════════════════════════════
+   §1  DESIGN TOKENS
+   --ink, --ink2, --muted : text, from strongest to weakest
+                            (all ≥ 5.1:1 contrast on every background here)
+   --surface, --faint     : card and subtle backgrounds
+   --rule                 : hairlines (decorative only)
+   --focus                : focus ring and links
+   --flag                 : "count fell / rose" warning text
+   --c-xxx                : one color per risk domain. Seven hues stays inside
+                            the 5–10 categories people can tell apart; each is
+                            ≥ 3:1 against the page so marks remain visible.
+   The last lines handle phones with notches: env(safe-area-inset-*) keeps
+   content clear of the status bar and home indicator.
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --ink: #1b2430;
+  --ink2: #3a4552;
+  --muted: #5b6673;
+  --rule: #d8dee6;
+  --faint: #edf0f4;
+  --bar: #5a6573;
+  --focus: #1f5fbf;
+  --hl: #ffe3a1;
+  --flag: #a3460a;
+  --sel: #eaf1fa;
+  --c-mal: #b4530a;
+  --c-mis: #b8891f;
+  --c-hci: #7b5ea7;
+  --c-soc: #827d5c;
+  --c-pri: #2e8077;
+  --c-dis: #b8496a;
+  --c-saf: #2f5d8f;
+  --pos: #2f5d8f;
+  --neg: #b4530a;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* Dark mode, following the operating system setting.
+   :not([data-theme="light"]) lets a page force light mode if ever needed.
+   Domain colors are lighter here so they keep contrast on a dark background. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161c;
+    --surface: #1a2029;
+    --ink: #e7ecf2;
+    --ink2: #c3ccd6;
+    --muted: #97a3b0;
+    --rule: #323c48;
+    --faint: #222a35;
+    --bar: #8c97a4;
+    --focus: #7fb0f5;
+    --hl: #5c4a16;
+    --flag: #f0965a;
+    --sel: #1e2a3a;
+    --c-mal: #e07a2e;
+    --c-mis: #e0b54f;
+    --c-hci: #a88bd4;
+    --c-soc: #b3ae8c;
+    --c-pri: #4fb3a8;
+    --c-dis: #e07a98;
+    --c-saf: #6c9bd2;
+    color-scheme: dark;
+  }
+}
+/* The same dark values, for an explicit data-theme="dark" on <html>. */
+:root[data-theme="dark"] {
+  --bg: #12161c;
+  --surface: #1a2029;
+  --ink: #e7ecf2;
+  --ink2: #c3ccd6;
+  --muted: #97a3b0;
+  --rule: #323c48;
+  --faint: #222a35;
+  --bar: #8c97a4;
+  --focus: #7fb0f5;
+  --hl: #5c4a16;
+  --flag: #f0965a;
+  --sel: #1e2a3a;
+  --c-mal: #e07a2e;
+  --c-mis: #e0b54f;
+  --c-hci: #a88bd4;
+  --c-soc: #b3ae8c;
+  --c-pri: #4fb3a8;
+  --c-dis: #e07a98;
+  --c-saf: #6c9bd2;
+  color-scheme: dark;
+}
+/* ═══════════════════════════════════════════════════════════
+   §2  BASE AND ACCESSIBILITY UTILITIES
+   ═══════════════════════════════════════════════════════════ */
+
+/* border-box: width includes padding and border, which makes layout math predictable. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+/* tabular-nums: every digit has the same width, so numbers in columns line up. */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family:
+    "IBM Plex Sans",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+a {
+  color: var(--focus);
+}
+/* Skip link: the first focusable element. Hidden off-screen until it receives
+   keyboard focus, then it slides into view. Lets keyboard users jump past the header. */
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 8px 12px;
+  border-radius: 4px;
+  z-index: 5;
+}
+.skip:focus {
+  left: 12px;
+}
+/* Visually hidden but still read by screen readers. Used for spoken versions of
+   symbols ("to" for →, "percentage points" for pp) and for form labels.
+   Do NOT use display:none for this; that hides content from screen readers too. */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* A thick focus ring that appears for keyboard focus (not mouse clicks).
+   Never remove outlines without providing a replacement like this. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Centered content column with a maximum line width. */
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+/* ═══════════════════════════════════════════════════════════
+   §3  PAGE HEADER AND STICKY DOMAIN BAR
+   ═══════════════════════════════════════════════════════════ */
+header.top {
+  padding: 36px 0 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+/* clamp(min, preferred, max): fluid type that scales with the viewport but never too small or large. */
+h1 {
+  font-size: clamp(24px, 3.2vw, 32px);
+  line-height: 1.2;
+  margin: 0 0 10px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  max-width: 28ch;
+}
+/* ~72 characters per line is a comfortable reading measure. */
+.question {
+  margin: 0 0 14px;
+  color: var(--ink2);
+  max-width: 72ch;
+}
+.howto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.howto li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.howto b {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  flex: none;
+}
+/* The domain bar sticks to the top while scrolling, so the selection is always
+   reachable. max() adds room for a phone's status bar. */
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+  padding: 12px 0;
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+}
+/* A strip behind the phone status bar so content scrolling under it stays hidden. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--bg);
+}
+.controls .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* Pill buttons: min-height 36px exceeds the WCAG 2.2 minimum target size of 24px. */
+.key button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 36px;
+}
+.key button:hover {
+  border-color: var(--muted);
+}
+/* Style the selected state FROM the ARIA attribute, not a separate class.
+   The visual state and the accessible state can then never disagree. */
+.key button[aria-checked="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+.sw {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: none;
+}
+/* Period selector box in the Summary section. */
+.periodbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  font-size: 14px;
+  color: var(--ink2);
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.periodbar .lbl {
+  font-weight: 600;
+  color: var(--ink);
+}
+.cmpstatus {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 2px 6px;
+  margin: 0 -6px;
+  border-radius: 4px;
+}
+.cmpline {
+  font-size: 13px;
+  margin: 0 0 12px;
+  color: var(--ink2);
+  padding: 2px 6px;
+  margin-left: -6px;
+  border-radius: 4px;
+}
+select {
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 36px;
+}
+/* ═══════════════════════════════════════════════════════════
+   §4  SECTIONS, FIGURES AND THE OVERVIEW GRID
+   ═══════════════════════════════════════════════════════════ */
+main {
+  padding-bottom: 48px;
+}
+section.level {
+  padding: 32px 0 8px;
+}
+.lvl {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 4px;
+}
+h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+.lede {
+  margin: 0 0 18px;
+  color: var(--ink2);
+  max-width: 75ch;
+  font-size: 15px;
+}
+/* Overview layout: charts on the left, a fixed 320px readout card on the right.
+   minmax(0, 1fr) (not just 1fr) lets the chart column shrink below its
+   content width, which prevents wide SVGs from overflowing the grid. */
+.gridA {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .gridA {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+figure {
+  margin: 0 0 18px;
+}
+figcaption {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+figcaption span {
+  font-weight: 400;
+  color: var(--muted);
+}
+/* Charts scroll sideways inside their box rather than making the whole page scroll. */
+.chart {
+  width: 100%;
+  overflow-x: auto;
+}
+.chart svg {
+  display: block;
+}
+/* SVG text inherits the page font instead of the browser default. */
+svg text {
+  font-family: inherit;
+}
+.yearctl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--ink2);
+  margin: 0 0 18px;
+  flex-wrap: wrap;
+}
+.yearctl input {
+  width: min(320px, 60vw);
+  accent-color: var(--ink);
+}
+.yearctl output {
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 3ch;
+}
+/* ═══════════════════════════════════════════════════════════
+   §5  READOUT CARD
+   Sticky beside the charts, positioned below the sticky domain bar.
+   --hdr is that bar's height, measured by JavaScript (ResizeObserver).
+   ═══════════════════════════════════════════════════════════ */
+aside.readout {
+  position: sticky;
+  top: calc(var(--hdr, 64px) + 12px);
+  max-height: calc(100vh - var(--hdr, 64px) - 24px);
+  overflow: auto;
+  min-height: 420px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 18px;
+  background: var(--surface);
+}
+/* When the data table is open the column gets long, so the card stops sticking. */
+.gridA.unstick aside.readout {
+  position: static;
+  max-height: none;
+}
+@media (max-width: 980px) {
+  aside.readout {
+    position: static;
+    max-height: none;
+    min-height: 0;
+  }
+}
+.readout h3 {
+  margin: 0 0 2px;
+  font-size: 18px;
+  line-height: 1.3;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.readout h3 .sw {
+  margin-top: 5px;
+}
+.verdict {
+  margin: 8px 0 14px;
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 500;
+}
+/* The Share / Count / Per year list: a two-column grid on a <dl>. */
+.stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+.stats dt {
+  color: var(--muted);
+}
+.stats dd {
+  margin: 0;
+  font-weight: 600;
+}
+.stats dd small {
+  font-weight: 400;
+  color: var(--muted);
+}
+.note {
+  font-size: 13px;
+  color: var(--ink2);
+  margin: 0 0 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+.note:last-child {
+  margin-bottom: 0;
+}
+.yearline {
+  font-size: 14px;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+}
+/* ═══════════════════════════════════════════════════════════
+   §6  DISCLOSURE WIDGETS AND DATA TABLES
+   <details>/<summary> is a native, keyboard-accessible show/hide control:
+   no JavaScript or ARIA needed.
+   ═══════════════════════════════════════════════════════════ */
+details {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+summary {
+  cursor: pointer;
+  color: var(--focus);
+  font-weight: 500;
+  padding: 4px 0;
+}
+/* The scrolling wrapper; JavaScript makes it focusable so the keyboard can scroll it. */
+.tablewrap {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+/* Numbers right-aligned so digits line up by place value; first column left-aligned. */
+table {
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 640px;
+}
+th,
+td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  white-space: nowrap;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+thead th {
+  font-weight: 600;
+  color: var(--ink);
+}
+tbody th {
+  font-weight: 500;
+}
+caption {
+  text-align: left;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 0 0 6px;
+}
+/* ═══════════════════════════════════════════════════════════
+   §7  EXPLAIN VIEW
+   Header row and data rows share one 5-column grid template so the
+   columns line up: name | bar | pp | count | sparkline.
+   ═══════════════════════════════════════════════════════════ */
+.subhead {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.4fr) minmax(100px, 1.6fr) 70px 128px minmax(120px, 1fr);
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 0 12px 6px;
+  border-bottom: 1px solid var(--rule);
+}
+.subs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Each row is a <button>. `all: unset` strips the default button look so it
+   can be laid out as a grid row, while keeping native button behavior. */
+.subrow {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(150px, 1.4fr) minmax(100px, 1.6fr) 70px 128px minmax(120px, 1fr);
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--faint);
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--ink);
+}
+.subrow:hover {
+  background: var(--surface);
+}
+/* Selected row: tinted background plus a left bar (two cues, not color alone). */
+.subrow[aria-pressed="true"] {
+  background: var(--sel);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+/* Negative offset keeps the focus ring inside the row so neighbors do not clip it. */
+.subrow:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.subrow.dom {
+  cursor: default;
+  background: var(--surface);
+  font-weight: 600;
+}
+.subrow.minor {
+  color: var(--muted);
+}
+.subrow svg {
+  width: 100%;
+  height: 22px;
+  display: block;
+  overflow: visible;
+}
+.pp {
+  font-weight: 600;
+  text-align: right;
+}
+.cnt {
+  white-space: nowrap;
+}
+/* min-width: 0 lets grid children shrink and wrap instead of overflowing. */
+.subrow > *,
+.subhead > * {
+  min-width: 0;
+}
+.subhead > span {
+  white-space: nowrap;
+}
+/* "▼ count fell" / "▲ count rose, share fell": word plus symbol, never color alone. */
+.flag {
+  display: block;
+  margin-left: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--flag);
+}
+.spark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.spark span {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  flex: none;
+}
+.subrow .spark svg {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 40px;
+}
+/* Phones: the five columns collapse into a stacked card using named grid areas.
+   The sparkline is hidden; its values remain in the data table. */
+@media (max-width: 760px) {
+  .subhead {
+    display: none;
+  }
+  .subrow {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "n n" "b b" "p c";
+  }
+  .subrow .n {
+    grid-area: n;
+  }
+  .subrow .b {
+    grid-area: b;
+  }
+  .subrow .pp {
+    grid-area: p;
+    text-align: left;
+  }
+  .subrow .cnt {
+    grid-area: c;
+  }
+  .subrow .spark {
+    display: none;
+  }
+}
+.sumline {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 8px 12px 0;
+}
+/* Explain layout: row list (wider) beside the detail panel; stacks below 1180px. */
+.gridB {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 1180px) {
+  .gridB {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.detail {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 18px;
+  background: var(--surface);
+  min-height: 520px;
+}
+.subs {
+  min-height: calc(var(--rows, 4) * 47px);
+}
+@media (max-width: 980px) {
+  .detail {
+    min-height: 0;
+  }
+  .subs {
+    min-height: 0;
+  }
+}
+.detail h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.detail p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.evidence {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+.evidence li {
+  margin: 0 0 8px;
+}
+.evidence .meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+/* ═══════════════════════════════════════════════════════════
+   §8  VERIFY SECTION AND FOOTER
+   auto-fit + minmax: as many 260px-plus columns as fit, with no media query.
+   ═══════════════════════════════════════════════════════════ */
+.coverage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.coverage li {
+  border-top: 2px solid var(--ink);
+  padding-top: 10px;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.coverage b {
+  display: block;
+  color: var(--ink);
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 20px 0 40px;
+  font-size: 13px;
+  color: var(--muted);
+}
+/* ═══════════════════════════════════════════════════════════
+   §9  MOTION, SMALL SCREENS, HIGH-CONTRAST MODE
+   ═══════════════════════════════════════════════════════════ */
+
+/* Brief highlight on values that just changed after a period change. */
+@keyframes flash {
+  from {
+    background: var(--hl);
+  }
+  to {
+    background: transparent;
+  }
+}
+.flash {
+  animation: flash 1.4s ease-out;
+}
+/* Reduced motion: replace the fading animation with a static highlight. */
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    animation: none;
+    background: var(--hl);
+  }
+}
+/* Phones: domain pills scroll sideways in one row (with snap) instead of wrapping into a tall bar. */
+@media (max-width: 760px) {
+  .controls {
+    padding: 8px 0;
+  }
+  .key {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  .key button {
+    flex: none;
+    scroll-snap-align: center;
+    font-size: 13px;
+    padding: 5px 10px;
+    min-height: 34px;
+  }
+}
+/* Windows high-contrast ("forced colors") mode replaces our colors with the
+   user's system colors and removes backgrounds and box-shadows. Selection
+   cues that depended on those get an outline in the system Highlight color.
+   forced-color-adjust: none keeps the small domain swatches visible. */
+@media (forced-colors: active) {
+  .subrow[aria-pressed="true"] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  .sw {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+  .key button[aria-checked="true"] {
+    outline: 2px solid Highlight;
+  }
+}
