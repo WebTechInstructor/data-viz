@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visualization review: Lectures 5–9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F1C20; --surface:#16272D; --surface-2:#1E343C; --line:#2C4851;
+  --ink:#E9F0EF; --muted:#9DB4B6;
+  --accent:#F2A93B; --accent-ink:#1A1205; --accent-soft:rgba(242,169,59,.14);
+  --ok:#4FC58C; --ok-soft:rgba(79,197,140,.14);
+  --bad:#F06A6E; --bad-soft:rgba(240,106,110,.14);
+  --display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --r-lg:14px; --r-sm:6px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:1.0625rem;line-height:1.55;min-height:100vh}
+a{color:var(--accent)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:1rem;top:-3rem;background:var(--accent);color:var(--accent-ink);padding:.5rem .8rem;border-radius:var(--r-sm);z-index:10}
+.skip:focus{top:1rem}
+
+/* Header */
+header.top{border-bottom:1px solid var(--line);background:var(--surface)}
+.top-inner{max-width:1180px;margin:0 auto;padding:1rem 1.25rem;display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand h1{font-size:clamp(1.2rem,2.2vw,1.55rem);font-weight:800;letter-spacing:-.01em;margin:0;line-height:1.2}
+.brand p{margin:.15rem 0 0;color:var(--muted);font-family:var(--mono);font-size:.8rem}
+.switch{display:inline-flex;align-items:center;gap:.6rem;background:none;border:1px solid var(--line);color:var(--ink);font:500 .85rem var(--mono);padding:.45rem .75rem;border-radius:999px;cursor:pointer}
+.switch .track{width:34px;height:18px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);position:relative;transition:background .2s}
+.switch .knob{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
+.switch[aria-pressed="true"] .track{background:var(--accent-soft);border-color:var(--accent)}
+.switch[aria-pressed="true"] .knob{transform:translateX(16px);background:var(--accent)}
+
+/* Layout */
+.wrap{max-width:1180px;margin:0 auto;padding:1.5rem 1.25rem 4rem;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:1.75rem;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}.side{order:-1}}
+main{min-width:0}
+
+/* Dashboard */
+.side{display:grid;gap:1rem;position:sticky;top:1rem}
+@media (max-width:900px){.side{position:static}.def ul{max-height:9.5rem}.strip li{width:8px;height:11px}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:1rem 1.1rem}
+.panel h2{font-size:1rem;margin:0 0 .75rem;font-weight:600}
+.round-label{font-family:var(--mono);font-size:.78rem;color:var(--accent);margin:-.4rem 0 .75rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:0}
+.stat{background:var(--surface-2);border-radius:var(--r-sm);padding:.55rem .7rem}
+.stat dt{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.stat dd{margin:0;font-size:1.5rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat.ok dd{color:var(--ok)} .stat.bad dd{color:var(--bad)} .stat.pct dd{color:var(--accent)}
+.bar{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-top:1rem}
+.bar > span{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bar-label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-top:.35rem}
+/* Signature: result strip, one cell per question */
+.strip{display:flex;flex-wrap:wrap;gap:3px;margin-top:.8rem;padding:0;list-style:none}
+.strip li{width:10px;height:14px;border-radius:2px;background:var(--surface-2);border:1px solid var(--line)}
+.strip li.ok{background:var(--ok);border-color:var(--ok)}
+.strip li.bad{background:var(--bad);border-color:var(--bad)}
+.strip li.now{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.legend{display:flex;gap:.9rem;font-family:var(--mono);font-size:.7rem;color:var(--muted);margin-top:.5rem}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:.3rem;vertical-align:-1px}
+.def[hidden]{display:none}
+.def ul{list-style:none;margin:0;padding:0 .25rem 0 0;display:grid;gap:.45rem;max-height:46vh;overflow-y:auto}
+.def li{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:center;font-size:.9rem}
+.def .tsec{display:block;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.def .count{font-family:var(--mono);font-size:.8rem;background:var(--bad-soft);color:var(--bad);border-radius:999px;padding:.1rem .55rem;font-variant-numeric:tabular-nums}
+.def li.flash{animation:flash 1s ease}
+@keyframes flash{from{background:var(--bad-soft)}to{background:transparent}}
+
+/* Section intro */
+.intro{border-left:4px solid var(--accent);background:var(--surface);border-radius:0 var(--r-lg) var(--r-lg) 0;padding:1.1rem 1.3rem;margin-bottom:1.25rem}
+.intro .kicker{font-family:var(--mono);font-size:.78rem;color:var(--accent)}
+.intro h2{margin:.15rem 0 .5rem;font-size:clamp(1.35rem,2.6vw,1.8rem);font-weight:800;letter-spacing:-.015em;line-height:1.15}
+.intro p{margin:0 0 .8rem;max-width:68ch;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:0;list-style:none}
+.chips li{font-family:var(--mono);font-size:.78rem;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:.2rem .65rem;color:var(--ink)}
+
+/* Question card */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:1.4rem 1.5rem 1.5rem}
+.card.enter{animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.9rem}
+.badge{font-family:var(--mono);font-size:.75rem;font-weight:500;background:var(--accent);color:var(--accent-ink);border-radius:var(--r-sm);padding:.15rem .5rem}
+.topic{font-family:var(--mono);font-size:.75rem;color:var(--accent);border:1px solid var(--accent);border-radius:var(--r-sm);padding:.1rem .5rem}
+.qtype{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-left:auto}
+.qtext{font-size:1.2rem;font-weight:600;line-height:1.4;margin:0 0 1rem;max-width:70ch}
+.ctx{background:#0B1518;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r-sm);padding:.85rem 1rem;margin:0 0 1.1rem;overflow-x:auto}
+.ctx-label{font-family:var(--mono);font-size:.72rem;color:var(--muted);display:block;margin-bottom:.4rem}
+.ctx pre{margin:0;font-family:var(--mono);font-size:.88rem;line-height:1.5;color:#D6E6E4}
+.ctx p{margin:0 0 .6rem}
+.ctx code{font-family:var(--mono);font-size:.88rem}
+.ctx table{border-collapse:collapse;font-size:.92rem;min-width:min(100%,360px)}
+.ctx caption{text-align:left;font-family:var(--mono);font-size:.72rem;color:var(--muted);padding-bottom:.35rem}
+.ctx th,.ctx td{text-align:left;padding:.35rem .9rem .35rem 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.ctx thead th{font-family:var(--mono);font-size:.75rem;color:var(--muted);font-weight:500}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;margin:0 0 .6rem;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.opts{display:grid;gap:.55rem}
+.opt{display:flex;gap:.75rem;align-items:flex-start;border:1px solid var(--line);background:var(--surface-2);border-radius:var(--r-sm);padding:.75rem .9rem;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--muted)}
+.opt input{margin:.25rem 0 0;width:1.05rem;height:1.05rem;accent-color:var(--accent);flex:none}
+.opt .letter{font-family:var(--mono);font-size:.8rem;color:var(--muted);flex:none;margin-top:.1rem;min-width:1.2rem}
+.opt .txt{flex:1}
+.opt .mark{font-family:var(--mono);font-size:.75rem;flex:none;margin-top:.1rem}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.locked .opt.is-correct{border-color:var(--ok);background:var(--ok-soft)}
+.locked .opt.is-wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.is-correct .mark{color:var(--ok)} .opt.is-wrong .mark{color:var(--bad)}
+.locked .opt{cursor:default}
+.locked .opt:hover{border-color:inherit}
+.actions{display:flex;gap:.75rem;align-items:center;margin-top:1.2rem;flex-wrap:wrap}
+.btn{font:600 1rem var(--display);border-radius:var(--r-sm);padding:.65rem 1.15rem;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--muted)}
+.hint{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+
+/* Feedback */
+.fb{margin-top:1.2rem;border-radius:var(--r-sm);padding:1rem 1.1rem;border:1px solid}
+.fb.ok{border-color:var(--ok);background:var(--ok-soft)}
+.fb.bad{border-color:var(--bad);background:var(--bad-soft)}
+.fb h3{margin:0 0 .4rem;font-size:1.05rem}
+.fb.ok h3{color:var(--ok)} .fb.bad h3{color:var(--bad)}
+.fb p{margin:0 0 .6rem;max-width:70ch}
+.fb .answer{font-family:var(--mono);font-size:.85rem}
+.mis{margin-top:.75rem;background:rgba(0,0,0,.22);border-radius:var(--r-sm);padding:.75rem .9rem}
+.mis h4{margin:0 0 .35rem;font-size:.9rem;color:var(--accent)}
+.mis ul{margin:0;padding-left:1.1rem}
+.mis li{margin:.25rem 0}
+.mis b{font-family:var(--mono);font-weight:500}
+
+/* Summary */
+.summary h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:0 0 .25rem;font-weight:800;letter-spacing:-.02em}
+.big{font-size:clamp(3rem,8vw,5rem);font-weight:800;color:var(--accent);line-height:1;margin:.5rem 0;font-variant-numeric:tabular-nums}
+.sec-list{list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.7rem}
+.sec-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .8rem;font-size:.95rem}
+.sec-row .bar{grid-column:1/-1;margin:0;height:8px}
+.sec-row .score{font-family:var(--mono);font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.missed{display:grid;gap:.8rem;margin-top:1rem}
+.missed details{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:.75rem .95rem}
+.missed summary{cursor:pointer;font-weight:600}
+.missed summary .tsec{font-family:var(--mono);font-weight:400;font-size:.75rem;color:var(--muted);display:block}
+.missed dl{margin:.6rem 0 0;display:grid;grid-template-columns:max-content 1fr;gap:.35rem .9rem}
+.missed dt{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.missed dd{margin:0}
+.missed dd.yours{color:var(--bad)} .missed dd.right{color:var(--ok)}
+.section-h{font-size:1.15rem;margin:1.8rem 0 .4rem}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to question</a>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <h1>Visualization review: Lectures 5–9</h1>
+      <p id="subtitle"></p>
+    </div>
+    <button type="button" class="switch" id="shuffle" aria-pressed="false">
+      <span class="track" aria-hidden="true"><span class="knob"></span></span>
+      Shuffle questions
+    </button>
+  </div>
+</header>
+
+<div class="wrap">
+  <main id="main" tabindex="-1">
+    <div id="stage"></div>
+  </main>
+
+  <aside class="side" aria-label="Progress">
+    <section class="panel" aria-labelledby="dash-h">
+      <h2 id="dash-h">Your progress</h2>
+      <p class="round-label" id="round-label">Full review</p>
+      <dl class="stats">
+        <div class="stat ok"><dt>Correct</dt><dd id="s-ok">0</dd></div>
+        <div class="stat bad"><dt>Incorrect</dt><dd id="s-bad">0</dd></div>
+        <div class="stat pct"><dt>Score</dt><dd id="s-pct">–</dd></div>
+        <div class="stat"><dt>Remaining</dt><dd id="s-left">0</dd></div>
+      </dl>
+      <div class="bar" role="progressbar" aria-label="Questions answered" aria-valuemin="0" id="pbar"><span id="pfill"></span></div>
+      <div class="bar-label"><span id="p-done">0 answered</span><span id="p-pct">0%</span></div>
+      <ol class="strip" id="strip" aria-hidden="true"></ol>
+      <div class="legend" aria-hidden="true"><span><i style="background:var(--ok)"></i>correct</span><span><i style="background:var(--bad)"></i>missed</span><span><i style="border:1px solid var(--accent)"></i>current</span></div>
+    </section>
+
+    <section class="panel def" id="def" aria-labelledby="def-h" hidden>
+      <h2 id="def-h">Topics to review</h2>
+      <ul id="def-list"></ul>
+    </section>
+  </aside>
+</div>
+<div class="sr-only" aria-live="polite" id="announce"></div>
+
+<script>
+const SECTIONS = [
+  {
+    id: 1, name: "Encoding non-quantitative data",
+    intro: "Nominal and ordered data can't simply be plotted on a numeric axis. Icons, faces, patterns and size let one mark carry many attributes, often trading exact values for a fast qualitative impression. Whether a representation favors whole objects or single attributes shapes who it serves.",
+    terms: ["nominal", "ordered", "multidimensional icons", "Chernoff faces", "selective magnification", "object visibility", "attribute visibility", "visualization of relevance", "Attribute Explorer"]
+  },
+  {
+    id: 2, name: "Color and sound",
+    intro: "Color separates a handful of nominal categories well, but ordered data is harder. The HSL model describes color as hue, saturation and lightness, and the right scheme depends on the data's structure. Sound can also carry categorical information.",
+    terms: ["hue", "saturation", "lightness", "full spectral scale", "double-ended scale", "two-tone coloring", "color reinforcement"]
+  },
+  {
+    id: 3, name: "Graphs: node-link layout",
+    intro: "A graph is a set of nodes connected by links, stored as an adjacency matrix or adjacency list. Drawing one means choosing each node's position and look, each link's path, and labels, guided by three layout goals.",
+    terms: ["adjacency matrix", "adjacency list", "reduce intersections", "link length variation", "link bends", "circular layout", "known positions"]
+  },
+  {
+    id: 4, name: "Sets, bundling and graph tools",
+    intro: "Some relations are about set membership rather than links. Venn diagrams, cluster maps and parallel sets each handle overlap differently. Dense graphs need edge bundling or stretched-out layouts, and tools like Graphviz automate layout.",
+    terms: ["Venn diagram", "cluster map", "parallel sets", "edge bundling", "geon diagram", "stretched-out graph", "UpSet", "Graphviz"]
+  },
+  {
+    id: 5, name: "Trees: node-link, 3D and hyperbolic",
+    intro: "A tree is a connected graph with no cycles, often with a designated root. Top-down node-link layouts grow exponentially wide, so cone trees and hyperbolic browsers trade distortion and interaction for space.",
+    terms: ["root", "connected", "no cycles", "cone tree", "object constancy", "hyperbolic browser", "H3"]
+  },
+  {
+    id: 6, name: "Space-filling trees",
+    intro: "Space-filling techniques use almost every pixel. Treemaps draw children inside their parent's rectangle; radial methods like SunBurst draw children within the angle reserved for their parent.",
+    terms: ["treemap", "slice-and-dice", "squarified", "aspect ratio", "Voronoi treemap", "SunBurst", "angular detail"]
+  },
+  {
+    id: 7, name: "Large data: overview and detail",
+    intro: "Large data has too many objects for one screen, which is different from having many attributes. Options include re-arrangement, scrolling, separate overview and detail views, and drawing dense overviews carefully. The task decides which fits.",
+    terms: ["re-arrangement", "large vs multidimensional", "scrolling", "diameter", "overview and detail", "DragMag", "Information Mural"]
+  },
+  {
+    id: 8, name: "Focus+context",
+    intro: "Focus+context combines detail and overview in a single view. It works by distortion (bifocal display, fisheye), suppression (degree of interest, z-thru), or both (magic lens).",
+    terms: ["bifocal display", "table lens", "graphical fisheye", "degree of interest", "intrinsic importance", "z-thru", "halo"]
+  }
+];
+
+/* type: mc | tf | msq. ans: index (mc/tf) or array (msq).
+   notes[i]: explains option i; shown when it is part of the learner's error. */
+const QUESTIONS = [
+  // ---------- Section 1 ----------
+  { s: 1, topic: "Non-quantitative data", type: "mc",
+    q: "A list of hotel facilities (pool, golf course, restaurant) and a rating of rooms as basic, standard or premium are examples of which kind of data?",
+    opts: ["Non-quantitative: nominal and ordered", "Quantitative: both on a numeric scale", "Large data: too many objects to show", "Derived data: computed from raw values"],
+    ans: 0,
+    why: "Facilities are named categories with no order (nominal). Room ratings have an order but no numeric magnitude (ordered). Together they are the two kinds of non-quantitative data, which need different encodings from numeric values.",
+    notes: [null,
+      "Neither has a numeric magnitude. 'Premium' is above 'basic', but not by a measurable amount.",
+      "Large data is about the number of objects, not the kind of value. A short list of facilities isn't large.",
+      "Nothing here is computed. These are categories recorded directly."] },
+
+  { s: 1, topic: "Qualitative display", type: "tf",
+    q: "A good visualization may deliberately show quantitative data imprecisely, trading exact values for a quick qualitative impression.",
+    opts: ["True", "False"], ans: 0,
+    why: "Even quantitative data is sometimes viewed qualitatively. Selective magnification on a map, for example, gives a first impression of population density without precise values. Precision is not always the goal; the task decides.",
+    notes: [null, "This assumes precision is always required. For a first impression or overview task, a qualitative display can be the better design."] },
+
+  { s: 1, topic: "Chernoff faces", type: "mc",
+    q: "What observation led Chernoff to propose encoding data as cartoon faces?",
+    opts: ["People notice tiny changes in facial features", "Faces take less screen space than any other glyph", "Faces let viewers read exact values for each attribute", "Faces emphasize one key attribute over all others"],
+    ans: 0,
+    why: "Chernoff noted that humans react strongly to tiny facial changes, such as a raised eyebrow. A cartoon face offers many features (he identified 18) that can each take many values. He used them on geological samples to spot interesting groups.",
+    notes: [null,
+      "Space efficiency was not the motivation. The point was human perceptual sensitivity to faces.",
+      "Faces support pattern and group finding, not precise value reading.",
+      "Faces show many attributes at once on a single object. Note that features differ in salience, but emphasis on one attribute was not the idea."] },
+
+  { s: 1, topic: "Multidimensional icons", type: "mc",
+    q: "A study compared a textual list of houses with the icon design below, for a task of choosing the best option among 56 dwellings. What was the result?",
+    ctx: `<table><caption>Icon encoding for each dwelling</caption><thead><tr><th scope="col">Attribute</th><th scope="col">Encoded by</th></tr></thead><tbody>
+<tr><td>Type (house, apartment, houseboat)</td><td>Icon shape</td></tr><tr><td>Price range</td><td>Color</td></tr><tr><td>Bedrooms</td><td>Number of windows</td></tr><tr><td>State of repair</td><td>White (good) or black (poor) windows</td></tr><tr><td>Garden size</td><td>Extent of green area</td></tr></tbody></table>`,
+    opts: ["The task was completed about twice as fast with icons", "Speed was equal, but icons produced fewer errors", "Icons were slower because users had to learn them", "Icons helped only when there were fewer than ten homes"],
+    ans: 0,
+    why: "Spence and Parr found the optimum-choice task among 56 dwellings was done about twice as fast with the iconic representation. Encoding many attributes in one glanceable icon lets the eye compare objects in parallel instead of reading rows.",
+    notes: [null,
+      "The reported benefit was speed: roughly twice as fast.",
+      "Learning cost didn't outweigh the gain. The icons were faster overall.",
+      "The study used 56 dwellings, so the benefit held well beyond a handful of items."] },
+
+  { s: 1, topic: "Object vs attribute visibility", type: "msq",
+    q: "Object visibility means each object is shown as a single, coherent visual entity. Which representations have object visibility?",
+    opts: ["Star plot", "Chernoff face", "Dwelling icon", "Parallel coordinate plot"],
+    ans: [0, 1, 2],
+    why: "A star plot, a Chernoff face and a dwelling icon each wrap all of one object's attribute values into one shape. A parallel coordinate plot spreads one object across many axes as a polyline, so it has attribute visibility instead.",
+    notes: ["One star shape holds all of one object's values, so it has object visibility.",
+      "One face carries all of one object's values, so it has object visibility.",
+      "One icon encodes all of one dwelling's attributes, so it has object visibility.",
+      "An object becomes points joined by lines across axes, not a single entity. Its strength is attribute visibility."] },
+
+  { s: 1, topic: "Object vs attribute visibility", type: "mc",
+    q: "A head teacher has the results of five students in eight subjects and wants to spot subjects where the whole class scored poorly. Which representation fits best?",
+    opts: ["One parallel coordinate plot of the class", "One Nightingale rose for each student", "One Chernoff face for each student", "One star plot for each student"],
+    ans: 0,
+    why: "The task is about attributes (subjects) across all objects, which calls for attribute visibility. In a parallel coordinate plot, each subject is an axis, so low scores in, say, Physics across the whole class are easy to see.",
+    notes: [null,
+      "A rose per student suits a parent looking at one child (object visibility). Spotting a weak subject means comparing five separate roses.",
+      "Faces are object-centric. Comparing one feature across five faces is slow and imprecise.",
+      "Star plots are object-centric. The head teacher's question is about subjects, not individual students."] },
+
+  { s: 1, topic: "Selective magnification", type: "msq",
+    q: "A world atlas resizes each country by population density, so Canada appears small. What are advantages of this selective magnification? Select all that apply.",
+    opts: ["Each region's relative position is generally kept", "Neighbors stay in the same general location", "Data values can be read precisely", "Each region keeps its true geographic area"],
+    ans: [0, 1],
+    why: "Selective magnification uses different magnifying power per region but keeps the adjacency relation. Viewers still recognize the map, so the size change reads as data. It gives a first impression, not precise values.",
+    notes: ["Correct: relative positions are generally maintained.",
+      "Correct: the adjacency relation is preserved, so neighbors stay nearby.",
+      "Size gives a qualitative impression; you can't read exact densities from area.",
+      "Areas are deliberately changed. That's the encoding itself."] },
+
+  // ---------- Section 2 ----------
+  { s: 2, topic: "Color for categories", type: "mc",
+    q: "Roughly how many nominal categories can color encoding reliably distinguish?",
+    opts: ["Between 5 and 10", "Between 2 and 3", "Between 20 and 30", "More than 50"],
+    ans: 0,
+    why: "Color can separate roughly 5 to 10 categories of nominal information. Beyond that, colors become hard to tell apart, which is also why limiting the number of colors is a design guideline.",
+    notes: [null, "Too conservative. Color handles more than three categories well.", "Too many. Above about 10, viewers start confusing colors.", "Far beyond what people can reliably tell apart."] },
+
+  { s: 2, topic: "HSL model", type: "mc",
+    q: "In the HSL color model, which component describes how much color is present, with none giving gray?",
+    opts: ["Saturation", "Hue", "Lightness", "Contrast"],
+    ans: 0,
+    why: "Saturation is the amount of color. At zero saturation every hue becomes gray. Hue is the color family (red, green), and lightness is how light or dark it is.",
+    notes: [null, "Hue is the color family, such as red or green, not its amount.", "Lightness is light vs dark. A fully saturated color can be light or dark.", "Contrast is not one of the three HSL components."] },
+
+  { s: 2, topic: "Color schemes", type: "mc",
+    q: "A map shows profit and loss per store, from −40 to +60. Which color scheme fits best?",
+    opts: ["Double-ended, multiple-hue scale", "Full spectral scale", "Gray scale", "Single-hue sequential scale"],
+    ans: 0,
+    why: "A double-ended, multiple-hue scale uses one hue for negative values and another for positive, meeting at a neutral middle. It suits data with both positive and negative values and can show many levels.",
+    notes: [null, "A rainbow makes order hard to read, and nothing marks where zero is.", "Gray scale distinguishes the fewest levels and can't separate losses from profits by hue.", "One hue shows low to high, but doesn't mark the zero point between losses and profits."] },
+
+  { s: 2, topic: "Color schemes", type: "mc",
+    q: "With which color scheme do viewers have the most trouble putting categories in order?",
+    opts: ["Full spectral scale", "Gray scale", "Single-hue sequential scale", "Double-ended scale"],
+    ans: 0,
+    why: "A full spectral (rainbow) scale has no natural perceptual order, so viewers struggle to rank its colors from low to high. Gray scale and single-hue scales order naturally by lightness.",
+    notes: [null, "Gray scale orders easily by lightness. Its weakness is the small number of distinguishable levels.", "Lightness changes steadily within one hue, so order is clear.", "Each end gets darker away from the middle, so order is readable."] },
+
+  { s: 2, topic: "Using color effectively", type: "msq",
+    q: "Which are guidelines for using color effectively? Select all that apply.",
+    opts: ["Use colors of different brightness", "Avoid bright colors on large areas", "Don't rely on color alone", "Maximize contrast between neighbors"],
+    ans: [0, 1, 2],
+    why: "Colors need different intrinsic brightness to be readable, bright colors over large areas are tiring, and color should be reinforced with another cue because of color blindness. Extreme contrast is a problem: it causes visual vibration.",
+    notes: ["Correct: palettes where all colors share the same brightness are hard to read.",
+      "Correct: bright colors belong in small areas, not across the screen.",
+      "Correct: color reinforcement helps everyone, including people with color blindness.",
+      "Extreme contrast causes vibration, so maximizing it is a mistake."] },
+
+  { s: 2, topic: "Two-tone coloring", type: "tf",
+    q: "Two-tone pseudo coloring is a technique for encoding nominal categories.",
+    opts: ["True", "False"], ans: 1,
+    why: "Two-tone pseudo coloring is a compact way to show one-dimensional quantitative data. It is compared with continuous coloring, where a smooth color ramp makes exact values hard to read.",
+    notes: ["It encodes quantitative values compactly. It isn't a category scheme.", null] },
+
+  { s: 2, topic: "Sound encoding", type: "mc",
+    q: "What kind of information is sound noted as able to encode?",
+    opts: ["Categorical information", "Precise numeric values", "Hierarchical structure", "Exact spatial position"],
+    ans: 0,
+    why: "Categorical information can be encoded by sound. Examples include brain tumor exploration and engineers 'listening' to a design.",
+    notes: [null, "Sound wasn't presented as a way to convey exact numbers.", "Hierarchies were handled by tree layouts, not sound.", "Position is a visual property; sound was linked to categories."] },
+
+  { s: 2, topic: "Choosing an encoding", type: "tf",
+    q: "Research has clearly established which encoding technique is best for non-quantitative data.",
+    opts: ["True", "False"], ans: 1,
+    why: "Little is known about how best to encode such data. The choice should be tailored to the task, and empirical evaluation is needed to confirm it works.",
+    notes: ["There's no single proven winner. Fit to the task and testing with users decide.", null] },
+
+  // ---------- Section 3 ----------
+  { s: 3, topic: "Graph representation", type: "mc",
+    q: "Given this adjacency list for an undirected graph, what is row 4 of its adjacency matrix (columns 1 to 5)?",
+    ctx: `<pre><code>1: 2
+2: 1, 3, 4
+3: 2, 4
+4: 2, 3, 5
+5: 4</code></pre>`,
+    opts: ["0 1 1 0 1", "0 1 0 1 0", "1 0 1 1 0", "0 0 0 1 0"],
+    ans: 0,
+    why: "Node 4 links to nodes 2, 3 and 5. In its matrix row, columns 2, 3 and 5 are 1 and the rest are 0, giving 0 1 1 0 1.",
+    notes: [null, "That's row 3 (links to 2 and 4).", "That's row 2 (links to 1, 3 and 4).", "That's row 5 (links only to 4)."] },
+
+  { s: 3, topic: "Graph drawing goals", type: "msq",
+    q: "Which are the three goals for graph drawing? Select all that apply.",
+    opts: ["Reduce intersections", "Reduce variation of link lengths", "Reduce the total bends of links", "Clearly show the level of each node"],
+    ans: [0, 1, 2],
+    why: "The three goals are: reduce intersections, reduce variation of link lengths and reduce total link bends. Levels belong to trees; a general graph has no levels to show.",
+    notes: ["Correct: fewer crossings mean less clutter, though large graphs may still occlude.",
+      "Correct: similar link lengths make the layout easier to read.",
+      "Correct: straighter links are easier to follow.",
+      "Levels exist in trees with a root, not in general graphs."] },
+
+  { s: 3, topic: "Showing links", type: "mc",
+    q: "A telephone network carries traffic in both directions between cities. How can one link show both directions?",
+    opts: ["Split the link so each half shows one direction", "Draw every link twice in two separate colors", "Duplicate each city as sender and receiver", "Animate the link to alternate between directions"],
+    ans: 0,
+    why: "The half-and-half technique splits a link: each half encodes the traffic from the nearer end, for example by thickness. Labels and thickness are the other link encodings shown.",
+    notes: [null, "Doubling links adds clutter and crossings, which works against the drawing goals.", "Duplicating nodes changes the graph's structure and makes it harder to read.", "Animation hides one direction at any given moment."] },
+
+  { s: 3, topic: "Shortened links", type: "mc",
+    q: "A phone network map cuts out the middle of long links so regional traffic stands out. What is the main drawback?",
+    opts: ["Hard to tell which nodes a link joins", "Hard to show both incoming and outgoing", "The number of link intersections increases", "Some of the nodes become hidden by links"],
+    ans: 0,
+    why: "Shortening links makes regional patterns (such as the Midwest) clear, but pairwise connectivity is no longer obvious. With the middle removed, you can't follow a link to its other end.",
+    notes: [null, "Direction can still be encoded, for example with the half-and-half method.", "Removing link segments reduces crossings rather than adding them.", "Cutting links frees space; nodes are not occluded."] },
+
+  { s: 3, topic: "Layout with known positions", type: "mc",
+    q: "In a subway map, stations have known positions. What is the main layout challenge?",
+    opts: ["Drawing the links, since node positions are fixed", "Choosing the best position for every node", "Grouping highly connected nodes together", "Placing every node on a circle to avoid occlusion"],
+    ans: 0,
+    why: "When nodes have known positions, the layout is given and the work is in drawing the links. When nodes can be placed anywhere, the designer must assign positions, for example by grouping or a circular layout.",
+    notes: [null, "That's the case where nodes can be placed anywhere.", "Grouping is a strategy for free placement, not fixed stations.", "A circular layout is a free-placement choice (as in NetMap)."] },
+
+  { s: 3, topic: "Circular layout", type: "mc",
+    q: "What is the main advantage of a circular layout, as used by NetMap?",
+    opts: ["Nodes are clearly shown, without occlusion", "Links are clearly shown, without crossings", "Link lengths become nearly the same", "Links can always be drawn without bends"],
+    ans: 0,
+    why: "Placing nodes on a circle ensures that no node is hidden by another. The links still cross the interior, which is why NetMap adds step-link to focus on selected nodes.",
+    notes: [null, "Links across the circle often cross heavily; that's the layout's weakness.", "Links between neighbors on the circle are short and across it are long, so lengths vary.", "Bends aren't the benefit; node visibility is."] },
+
+  { s: 3, topic: "Social networks", type: "mc",
+    q: "In a study of social choices among department store employees, nodes were color-coded first by marital status, then by age. What did the second view reveal?",
+    opts: ["People tended to choose partners of similar age", "People tended to choose partners by marital status", "Age and marital status showed equally strong patterns", "Neither attribute showed any pattern at all"],
+    ans: 0,
+    why: "Coding by marital status revealed little. Coding by age showed that people tended to choose recreational partners in their own age range. Encoding a different attribute on the same node-link diagram can expose the hidden basis of the network.",
+    notes: [null, "The marital status view showed little pattern.", "Only age produced a clear pattern.", "Age did reveal a clear pattern."] },
+
+  { s: 3, topic: "Interactive suppression", type: "tf",
+    q: "In a mortgage fraud investigation shown as a circular node-link display, a suspicious pattern emerged after normal house purchases were interactively removed.",
+    opts: ["True", "False"], ans: 0,
+    why: "The full display of mortgage activity gave almost no insight. Suppressing normal purchases revealed a pattern pointing to a previously unknown suspect, cutting investigation time by around 100 times compared with printed data.",
+    notes: [null, "The pattern did emerge, but only once normal activity was removed. With everything shown, the display gave almost no insight."] },
+
+  // ---------- Section 4 ----------
+  { s: 4, topic: "Venn diagrams", type: "mc",
+    q: "What is the main limitation of Venn diagrams for showing set membership?",
+    opts: ["Beyond about four sets they become hard to read", "They can't show items that belong to two sets", "They hold no more than seven items in total", "They need 3D rendering to show overlaps"],
+    ans: 0,
+    why: "A Venn diagram handles many items (hotels) but few sets (facilities). Once there are more than about four sets, the overlapping regions become complex and hard to use.",
+    notes: [null, "Showing overlap is exactly what Venn diagrams do.", "They can hold many items. The limit is the number of sets.", "Venn diagrams are 2D; the limit is complexity, not dimension."] },
+
+  { s: 4, topic: "Cluster map", type: "mc",
+    q: "A cluster map of 24 hotels shows these facility nodes. Why do the counts add up to more than 24?",
+    ctx: `<table><caption>Facility nodes</caption><thead><tr><th scope="col">Node</th><th scope="col">Hotels</th></tr></thead><tbody><tr><td>Restaurant</td><td>15</td></tr><tr><td>Gym</td><td>9</td></tr><tr><td>Pool</td><td>7</td></tr><tr><th scope="row">Sum</th><td>31</td></tr></tbody></table>`,
+    opts: ["A hotel with several facilities counts in each", "Each node is a hotel, so totals overlap", "The numbers count rooms, not hotels", "The map has a data error to correct"],
+    ans: 0,
+    why: "In a cluster map each node is a facility, not a hotel. A hotel with a restaurant and a gym contributes to both nodes, so the sum exceeds the number of hotels. This is a known source of confusion.",
+    notes: [null, "Nodes are facilities, not hotels.", "The numbers are hotel counts per facility.", "The overcount is expected from overlapping membership."] },
+
+  { s: 4, topic: "Parallel sets", type: "mc",
+    q: "Parallel sets are best suited to which kind of data?",
+    opts: ["Categorical data with a small number of sets", "Continuous values recorded over long periods", "Deep hierarchies with thousands of levels", "Points with precise geographic locations"],
+    ans: 0,
+    why: "Parallel sets group data by a small number of categorical attributes and show how items flow between categories. Related forms include Sankey and alluvial diagrams.",
+    notes: [null, "They're built for categories, not continuous time series.", "Deep hierarchies call for tree techniques.", "Geography isn't their focus; category flow is."] },
+
+  { s: 4, topic: "Edge bundling", type: "mc",
+    q: "Edge bundling makes dense graphs easier to read, but it works against one graph drawing goal. Which one?",
+    opts: ["Reduce bends in the links", "Reduce link intersections", "Reduce variation of link length", "Reduce the number of nodes"],
+    ans: 0,
+    why: "Bundling curves links so they travel together in bundles. Those curved paths add bends, trading the straight-link goal for much less visual clutter.",
+    notes: [null, "Bundling actually cuts visible crossings by merging links.", "Bundling targets clutter; its cost is curved paths, not length variation.", "This isn't one of the three drawing goals, and bundling doesn't remove nodes."] },
+
+  { s: 4, topic: "Edge bundling", type: "msq",
+    q: "Which are approaches to edge bundling? Select all that apply.",
+    opts: ["Cost-based, such as minimizing ink or energy", "Image-based", "Geometric, using a mesh or a cluster tree", "Randomly sampling and dropping edges"],
+    ans: [0, 1, 2],
+    why: "Edge bundling approaches include cost-based (ink, energy), image-based and geometric. Geometric methods use a grid such as a triangle mesh, or a tree that clusters nodes. Bundling keeps every edge; it reroutes them rather than removing any.",
+    notes: ["Correct: cost-based bundling minimizes a cost such as ink or energy.",
+      "Correct: image-based bundling is one listed approach.",
+      "Correct: geometric bundling uses a triangle mesh grid or a tree of clustered nodes.",
+      "Bundling reroutes edges; it doesn't throw data away."] },
+
+  { s: 4, topic: "Graphviz", type: "mc",
+    q: "Which Graphviz program is intended for the directed graph below?",
+    ctx: `<pre><code>digraph G {
+  main -> parse -> execute;
+  main -> init;
+  main -> cleanup;
+  execute -> make_string;
+  execute -> printf;
+  init -> make_string;
+  main -> printf;
+  execute -> compare;
+}</code></pre>`,
+    opts: ["dot", "neato", "circo", "twopi"],
+    ans: 0,
+    why: "dot lays out directed graphs, written with digraph and ->. neato uses a spring model for undirected graphs, circo makes a circular layout, and twopi makes a radial layout around a center such as [root=main].",
+    notes: [null, "neato is for undirected graphs, using a spring model.", "circo produces a circular layout.", "twopi produces a radial layout around a center node."] },
+
+  { s: 4, topic: "Geon diagrams", type: "mc",
+    q: "Participants searched for substructures in a geon diagram and in the matching UML diagram. What do these results show?",
+    ctx: `<table><caption>Substructure search results</caption><thead><tr><th scope="col">Diagram</th><th scope="col">Time</th><th scope="col">Errors</th></tr></thead><tbody><tr><td>Geon (3D shapes)</td><td>4.3 s</td><td>13%</td></tr><tr><td>UML</td><td>7.1 s</td><td>26%</td></tr></tbody></table>`,
+    opts: ["Geons were faster and had fewer errors", "Geons were faster but had more errors", "UML was faster but had more errors", "There was no meaningful difference"],
+    ans: 0,
+    why: "Geon diagrams use 3D objects such as cylinders and cones, drawing on our ability to recognize objects. They cut both search time (4.3 s vs 7.1 s) and errors (13% vs 26%).",
+    notes: [null, "Errors were halved with geons, not increased.", "UML was slower (7.1 s) and less accurate.", "Both time and error rate improved substantially."] },
+
+  { s: 4, topic: "Stretched-out graphs", type: "tf",
+    q: "In a stretched-out graph of Anglo-Saxon warfare, each tribe is laid out along a time axis and each encounter gets its own link, with red marking the aggressor and green the attacked.",
+    opts: ["True", "False"], ans: 0,
+    why: "Stretching a graph out along time repeats each entity so every encounter is its own link. Color shows the role in each encounter. Patterns stand out, such as the warlike West Saxons and the frequently attacked Britons.",
+    notes: [null, "This does match the figure: tribes along a time axis, one link per encounter, red for aggressor and green for attacked."] },
+
+  // ---------- Section 5 ----------
+  { s: 5, topic: "Tree definition", type: "mc",
+    q: "A tree has 228 nodes. How many edges does it have?",
+    opts: ["227", "228", "229", "It depends on the shape"],
+    ans: 0,
+    why: "A tree is connected and has no cycles, so every node except the root links up to exactly one parent. That gives n − 1 edges: 227 for 228 nodes, regardless of the tree's shape.",
+    notes: [null, "That would mean one extra edge, which creates a cycle.", "Adding edges to a connected graph creates cycles.", "Any tree with n nodes has exactly n − 1 edges."] },
+
+  { s: 5, topic: "Tree definition", type: "msq",
+    q: "Which must be true for a graph to be a tree? Select all that apply.",
+    opts: ["It is connected", "It has no cycles", "It has a designated root", "No node has more than two children"],
+    ans: [0, 1],
+    why: "A tree is connected (every node can reach every other by following links) and has no circuits. A root is often designated for hierarchies, but you can pick a tree up by any node and it is still a tree.",
+    notes: ["Correct: every node must be reachable from every other.",
+      "Correct: a tree has no circuits.",
+      "A root is optional. It gives hierarchical meaning but isn't required.",
+      "That describes a binary tree, a special case."] },
+
+  { s: 5, topic: "Node-link trees", type: "mc",
+    q: "Why use space-filling techniques instead of top-down node-link diagrams for trees?",
+    opts: ["Exponential width leaves space near the root empty", "Links can't be drawn for unbalanced trees", "Both take the same space, so it's purely taste", "Node-link diagrams can't label the root node"],
+    ans: 0,
+    why: "Each level is wider than the one above, so the levels near the root use little of their row while the bottom overflows. Nodes become small and unbalanced branches waste space. Space-filling methods use almost every pixel.",
+    notes: [null, "Unbalanced trees can be drawn; they just waste space.", "Node-link layouts waste much more space, especially near the root.", "Labels are possible. Long labels make the width problem worse."] },
+
+  { s: 5, topic: "Cone trees", type: "mc",
+    q: "Why should a cone tree rotate its cones with animation rather than jumping to the new view?",
+    opts: ["Animation preserves the user's mental model", "Animation reduces occlusion between cones", "Animation lets the tree show more nodes", "Animation removes perspective distortion"],
+    ans: 0,
+    why: "Through object constancy, a smoothly rotating cone keeps its identity, so the user's mental model barely changes. As Card notes, without animation it takes several seconds to re-assimilate how the parts of the tree relate.",
+    notes: [null, "Occlusion is a static 3D drawback; animation doesn't fix it.", "Node capacity comes from the 3D layout, not the animation.", "Perspective is part of the 3D design, not something animation removes."] },
+
+  { s: 5, topic: "3D trees", type: "msq",
+    q: "Which are disadvantages of 3D tree approaches such as cone trees? Select all that apply.",
+    opts: ["Occlusion occurs", "3D perspective can be tricky to judge", "The math is more complex", "Fewer node names can be shown"],
+    ans: [0, 1, 2],
+    why: "The cons are occlusion, perspective that is hard to estimate and more complex math. On the plus side, 3D gives a natural fisheye effect and can show more nodes, including their names.",
+    notes: ["Correct: cones in front can hide those behind.",
+      "Correct: depth and size are hard to estimate in perspective.",
+      "Correct: 3D layout and rendering are mathematically more complex.",
+      "This is reversed. Showing more nodes and their names is a pro of 3D."] },
+
+  { s: 5, topic: "Hyperbolic trees", type: "mc",
+    q: "Which technique lays nodes out on a sphere and can show on the order of 100,000 nodes?",
+    ctx: `<table><caption>Approximate capacity</caption><thead><tr><th scope="col">Technique</th><th scope="col">Space</th><th scope="col">Nodes</th></tr></thead><tbody><tr><td>Hyperbolic browser</td><td>2D</td><td>about 1,000</td></tr><tr><td>HyperViewer</td><td>3D</td><td>about 100,000</td></tr></tbody></table>`,
+    opts: ["HyperViewer (H3)", "Hyperbolic browser", "Cone tree", "SpaceTree"],
+    ans: 0,
+    why: "HyperViewer (H3) works in 3D hyperbolic space, laying nodes out on a sphere, and handles around 100,000 nodes. The 2D hyperbolic browser handles about 1,000, with readable text near the center.",
+    notes: [null, "The 2D hyperbolic browser shows around 1,000 nodes, not 100,000.", "Cone trees use cones of children, not a sphere.", "SpaceTree is a 2D node-link diagram."] },
+
+  { s: 5, topic: "Hyperbolic trees", type: "mc",
+    q: "What is a known problem with the hyperbolic browser?",
+    opts: ["Children may change their relative orientation", "Only the root can be shown in the center", "It can't show text for any of the nodes", "It needs 3D glasses to read correctly"],
+    ans: 0,
+    why: "As the user drags the focus, the hyperbolic transformation can rotate subtrees, so children may change orientation relative to each other. That makes the layout harder to track.",
+    notes: [null, "Any node can be moved to the center; that's how you navigate.", "Nodes near the center do show text.", "It's a 2D technique."] },
+
+  { s: 5, topic: "Comparing tree techniques", type: "mc",
+    q: "What do cone trees, the hyperbolic browser and HyperViewer (H3) have in common?",
+    opts: ["Seeing the entire tree requires interaction", "They all use a 3D view of the tree", "The entire tree is readable all at once", "Middle levels of the tree are not shown"],
+    ans: 0,
+    why: "All three distort the tree so only the part near the focus is shown in readable detail. To see the rest, the user must interact: rotate cones or drag a new node to the center. Animation keeps the user oriented during those moves.",
+    notes: [null, "The hyperbolic browser is 2D; only cone trees and H3 are 3D.", "Only nodes near the focus are readable; distant parts shrink toward the edge or hide behind other cones.", "No level is removed; distant parts are just smaller or occluded."] },
+
+  // ---------- Section 6 ----------
+  { s: 6, topic: "Treemaps", type: "mc",
+    q: "How does a treemap show that a node is a child of another node?",
+    opts: ["The child sits inside its parent's rectangle", "The child gets an angle reserved for its parent", "A link connects the child to its parent", "The child is placed one row below its parent"],
+    ans: 0,
+    why: "Treemaps show containment: each child rectangle sits inside its parent's rectangle, alternating horizontal and vertical splits between levels. There are no visible nodes or links.",
+    notes: [null, "That's radial space-filling, such as SunBurst.", "Links belong to node-link diagrams.", "Rows by level describe a top-down node-link layout."] },
+
+  { s: 6, topic: "Treemaps", type: "msq",
+    q: "Which can a treemap use to show properties of nodes? Select all that apply.",
+    opts: ["Rectangle area", "Rectangle color", "Text label, if big enough", "Link thickness"],
+    ans: [0, 1, 2],
+    why: "Treemaps show properties through area, color and text labels on rectangles big enough to hold them. In a market map, for example, size can show a company's value and color its profitability.",
+    notes: ["Correct: area is the main quantitative encoding.", "Correct: color adds a second dimension.", "Correct: labels fit on rectangles that are big enough.", "Treemaps have no links to thicken."] },
+
+  { s: 6, topic: "Aspect ratio", type: "mc",
+    q: "Aspect ratio = length / width. Which rectangle has the worst aspect ratio for comparison?",
+    ctx: `<table><caption>Treemap rectangles</caption><thead><tr><th scope="col">Rectangle</th><th scope="col">Length</th><th scope="col">Width</th></tr></thead><tbody><tr><td>A</td><td>40</td><td>2</td></tr><tr><td>B</td><td>12</td><td>10</td></tr><tr><td>C</td><td>9</td><td>9</td></tr></tbody></table>`,
+    opts: ["A, with ratio 20", "B, with ratio 1.2", "C, with ratio 1", "All three are equal"],
+    ans: 0,
+    why: "A has aspect ratio 40 / 2 = 20, a very thin rectangle. Thin rectangles are hard to compare with squarer ones and can't hold labels. Ratios near 1 are best.",
+    notes: [null, "1.2 is close to square, which is good.", "1 is a perfect square, the best case.", "The ratios are 20, 1.2 and 1."] },
+
+  { s: 6, topic: "Treemap layouts", type: "mc",
+    q: "Which treemap division method best preserves the order of children?",
+    opts: ["Slice-and-dice", "Squarified", "Cluster", "None; treemaps lose order"],
+    ans: 0,
+    why: "Slice-and-dice keeps children in order but often makes very thin rectangles. Squarified layouts get close to squares but lose order. Some layouts sit in between, with medium aspect ratios and near-preserved order.",
+    notes: [null, "Squarified gives good aspect ratios at the cost of order.", "Cluster-style layouts favor squarish shapes over order.", "Slice-and-dice does preserve order."] },
+
+  { s: 6, topic: "Voronoi treemaps", type: "msq",
+    q: "What are advantages of Voronoi treemaps over rectangular treemaps? Select all that apply.",
+    opts: ["Regions can take any shape", "Regions have good aspect ratios", "Hierarchy reads slightly better", "Computed in a fraction of a second"],
+    ans: [0, 1, 2],
+    why: "Voronoi treemaps use polygons from a Voronoi tessellation, so regions can take any shape, keep good aspect ratios and show the hierarchy a bit better. The trade-off is a long rendering time.",
+    notes: ["Correct: polygons, not just rectangles.", "Correct: polygons avoid thin slivers.", "Correct: irregular region borders make nesting easier to see.", "They take a long time to render."] },
+
+  { s: 6, topic: "SunBurst", type: "mc",
+    q: "What is the main problem with SunBurst and other radial space-filling displays?",
+    opts: ["Leaf nodes at the edge get very thin", "The root node isn't visible", "Children aren't placed by their parent", "Nodes can't carry any labels"],
+    ans: 0,
+    why: "In large hierarchies, files at the periphery get tiny slices that are hard to tell apart. Focus variants such as angular detail, detail outside and detail inside address this.",
+    notes: [null, "The root is the central circle.", "Children sit within their parent's angle, in the next ring out.", "Larger slices can carry labels."] },
+
+  { s: 6, topic: "SunBurst focus variants", type: "mc",
+    q: "Which SunBurst focus variant is described as the most natural, the least space-efficient and the most user-configurable?",
+    opts: ["Angular detail", "Detail outside", "Detail inside", "Slice-and-dice"],
+    ans: 0,
+    why: "Angular detail expands the focus area while the main display stays in place: most natural, least space-efficient, most configurable. Detail outside shows a small undistorted overview; detail inside is the least intuitive and most distorting.",
+    notes: [null, "Detail outside is relatively space-efficient, with a miniature overview.", "Detail inside is the least intuitive variant.", "Slice-and-dice is a treemap layout, not a SunBurst variant."] },
+
+  { s: 6, topic: "Treemap applications", type: "tf",
+    q: "In a stock market treemap, rectangle size can show a company's value while color shows an aspect of its profitability.",
+    opts: ["True", "False"], ans: 0,
+    why: "The SmartMoney market map uses sectors as parent rectangles and companies as children. Area shows value and color shows profitability, with drill-down for details.",
+    notes: [null, "A treemap can encode two properties at once: area for one, color for another. That is exactly how the market map works."] },
+
+  // ---------- Section 7 ----------
+  { s: 7, topic: "Re-arrangement", type: "mc",
+    q: "What does re-arrangement mean in visualization?",
+    opts: ["Reordering marks while the data stay the same", "Changing the data values to fit the display", "Removing data that won't fit on the screen at once", "Combining several data points into one mark"],
+    ans: 0,
+    why: "Re-arrangement reorders the marks while the data stay the same. TableLens, for example, lets you sort rows to reveal patterns.",
+    notes: [null, "The data are never altered.", "Removing data is elimination, a different strategy.", "Combining points is aggregation."] },
+
+  { s: 7, topic: "Large vs multidimensional", type: "mc",
+    q: "How should these two datasets be classified?",
+    ctx: `<table><caption>Two datasets</caption><thead><tr><th scope="col">Dataset</th><th scope="col">Contents</th></tr></thead><tbody><tr><td>A</td><td>The income of every person in a very large population</td></tr><tr><td>B</td><td>All the characteristics of each graphics card type sold at a store</td></tr></tbody></table>`,
+    opts: ["A is large; B is multidimensional", "A is multidimensional; B is large", "Both are large datasets", "Both are multidimensional"],
+    ans: 0,
+    why: "Size is the number of objects; dimensionality is the number of properties per object. A has a huge number of objects with one property. B has few objects with many properties.",
+    notes: [null, "This swaps the two. Size counts objects; dimensionality counts properties.", "B has few objects. Its challenge is many attributes.", "A has just one attribute (income). Its challenge is count."] },
+
+  { s: 7, topic: "Scrolling efficiency", type: "mc",
+    q: "Efficiency is measured by the worst-case number of clicks, which depends on the visualization's diameter. With N = 10,000 items in a 2D arrangement, what is the diameter?",
+    ctx: `<table><caption>Diameter by arrangement</caption><thead><tr><th scope="col">Arrangement</th><th scope="col">Diameter</th></tr></thead><tbody><tr><td>Simple search</td><td>N</td></tr><tr><td>Binary search</td><td>log(N)</td></tr><tr><td>2D re-arrangement</td><td>√N</td></tr></tbody></table>`,
+    opts: ["About 100", "About 10,000", "About 13", "About 5,000"],
+    ans: 0,
+    why: "For a 2D arrangement the diameter is √N, and √10,000 = 100. A simple search would take up to 10,000 and a binary search about log₂(10,000) ≈ 13.",
+    notes: [null, "That's simple search, with diameter N.", "That's binary search, with diameter log(N).", "No listed arrangement gives N / 2."] },
+
+  { s: 7, topic: "Scrolling", type: "msq",
+    q: "Which are problems with scrolling through large data? Select all that apply.",
+    opts: ["There is no context", "Data of interest is hard to find", "Patterns are hard to detect", "Overview and detail must be linked"],
+    ans: [0, 1, 2],
+    why: "Scrolling hides most of the data, so there's no context, items of interest are hard to find and patterns are hard to see. Interaction is also slow. But scrolling has only one view, so there is no overview to relate to detail.",
+    notes: ["Correct: most of the data is out of view.", "Correct: you scan for the target piece by piece.", "Correct: you never see enough at once to spot patterns.", "Scrolling has a single view; linking overview and detail is a problem of overview+detail designs."] },
+
+  { s: 7, topic: "Overview and detail", type: "mc",
+    q: "What is the main problem with overview and detail approaches?",
+    opts: ["Users must mentally combine views at different detail", "The zoom factor is too large to make sense of the data", "All of the data must fit in the overview at once", "The visual system has to cope with distortion"],
+    ans: 0,
+    why: "The views are detached: the user switches between them and must connect a position in one with the matching position in the other.",
+    notes: [null, "Zoom factor is one design question, but not the core problem.", "When data won't fit, other methods help (such as Information Mural); that's not the main problem.", "Distortion belongs to focus+context, not overview and detail."] },
+
+  { s: 7, topic: "Superposition", type: "tf",
+    q: "Superimposing overview and detail in one window stays confusing even with interaction such as panning.",
+    opts: ["True", "False"], ans: 1,
+    why: "A static superposition of overview and detail can be confusing, but interaction such as panning helps the user tell the layers apart. Interaction resolves much of the confusion.",
+    notes: ["Interaction such as panning makes the layers separable. The confusion doesn't persist.", null] },
+
+  { s: 7, topic: "Information Mural", type: "mc",
+    q: "How does the Information Mural show datasets too large for the screen's pixels?",
+    opts: ["Each pixel's color comes from several data points", "It scrolls so only part of the data is shown", "Its antialiasing works only for connecting lines", "It mainly changes the level of detail on request"],
+    ans: 0,
+    why: "Each data point is treated as ink and each pixel as a bin. Ink can spill into neighboring bins, and density maps to a gray or color scale, so no data is aggregated away or fully hidden.",
+    notes: [null, "The mural shows everything at once, without scrolling.", "It applies to data points too, such as sunspot records and census data.", "It isn't a level-of-detail interface; it draws the full overview carefully."] },
+
+  { s: 7, topic: "Task and technique", type: "mc",
+    q: "Which task needs one large, detailed view and very little overview?",
+    opts: ["Image generation, as in CAD software", "Navigation, as for a truck driver", "Monitoring, as in security", "Diagnosis, as in circuit design"],
+    ans: 0,
+    why: "Image generation needs a lot of detail and little overview. Navigation needs position and destination context, monitoring must see everything and zoom on several places, and diagnosis needs complete coverage and panning.",
+    notes: [null, "Navigation needs the current position plus context about the destination.", "Monitoring needs to keep an eye on everything at once.", "Diagnosis needs complete coverage, which needs overview."] },
+
+  // ---------- Section 8 ----------
+  { s: 8, topic: "Focus+context principles", type: "mc",
+    q: "Which is NOT one of the three basic principles of focus+context?",
+    opts: ["Focus and context use separate windows", "The task needs both focus and context", "The context may show different information", "Everything appears in a single display"],
+    ans: 0,
+    why: "The three principles: the task needs both focus and context, context information may differ from the overview, and it is all one display. Separate windows describe overview and detail.",
+    notes: [null, "This is a principle, shared with overview and detail.", "This is a principle: the context can show different information.", "One display is the defining principle."] },
+
+  { s: 8, topic: "Bifocal display", type: "mc",
+    q: "How does the bifocal display reduce the screen space used by non-focus data?",
+    opts: ["It folds the ends back so they're seen edge-on", "It removes everything outside the focus region", "It switches between separate overview pages", "It scrolls the context away from the screen"],
+    ans: 0,
+    why: "The information space is imagined as a long strip wrapped around two uprights. The ends fold back, so 3D perspective compresses the context while the focus stays normal, and continuity is kept across the boundary.",
+    notes: [null, "Removing data is suppression; the bifocal display compresses it.", "Separate views are overview and detail.", "Scrolling hides context. The bifocal display keeps it visible."] },
+
+  { s: 8, topic: "Distortion types", type: "mc",
+    q: "The Table Lens lets selected rows of a dense table expand so their text is readable. Which kind of distortion is this?",
+    opts: ["Y-distortion", "X-distortion", "Equal X- and Y-distortion", "No distortion; it's suppression"],
+    ans: 0,
+    why: "Table Lens is a bifocal view application that distorts along the vertical axis: focus rows grow taller and the others shrink. Equal X and Y distortion is seen in a graphical fisheye or the Mac OS X dock.",
+    notes: [null, "Rows grow vertically, not horizontally.", "Only the vertical axis changes; equal X and Y describes a graphical fisheye.", "No rows are removed; they're compressed."] },
+
+  { s: 8, topic: "Degree of interest", type: "mc",
+    q: "Using DOI(x) = API(x) − Distance(x, focus), which node has the highest degree of interest? The focus is P.",
+    ctx: `<p><code>DOI(x) = API(x) − Distance(x, y)</code></p><table><caption>Nodes in an organization tree</caption><thead><tr><th scope="col">Node</th><th scope="col">API</th><th scope="col">Distance from P</th></tr></thead><tbody><tr><td>P (focus)</td><td>6</td><td>0</td></tr><tr><td>President</td><td>10</td><td>2</td></tr><tr><td>F</td><td>6</td><td>1</td></tr><tr><td>S</td><td>8</td><td>3</td></tr></tbody></table>`,
+    opts: ["President", "P", "F", "S"],
+    ans: 0,
+    why: "DOI: President 10 − 2 = 8, P 6 − 0 = 6, F 6 − 1 = 5, S 8 − 3 = 5. High intrinsic importance can outweigh distance, which is why Los Angeles still appears on a New Yorker's map.",
+    notes: [null, "The focus has zero distance but only API 6, giving DOI 6. A high API node can beat it.", "F is close (1) but its API is 6, so DOI 5.", "S has API 8 but distance 3, so DOI 5."] },
+
+  { s: 8, topic: "Degree of interest", type: "mc",
+    q: "What is NOT part of the Degree of Interest function?",
+    opts: ["The size of the data set", "The current focus", "The distance between x and the focus", "The intrinsic (a priori) importance of x"],
+    ans: 0,
+    why: "DOI depends on the intrinsic importance (API) of a point x and its distance from the current focus y. The total size of the data set plays no part.",
+    notes: [null, "The focus y defines the distance term.", "Distance from the focus is subtracted from API.", "Intrinsic importance is the API term."] },
+
+  { s: 8, topic: "Distortion vs suppression", type: "msq",
+    q: "Which of these focus+context techniques work by suppression (filtering)? Select all that apply.",
+    opts: ["Generalized fisheye view (DOI)", "Z-thru", "Graphical fisheye", "Bifocal display"],
+    ans: [0, 1],
+    why: "Suppression removes or reduces detail: the generalized fisheye filters points with low DOI, and z-thru adds or removes whole layers. Graphical fisheye and bifocal display are distortion: they reshape space but keep the data.",
+    notes: ["Correct: points far from the focus or with low API are filtered out.", "Correct: z-thru adds and removes layers of information.", "Graphical fisheye distorts X and Y; it doesn't filter.", "The bifocal display compresses the context with perspective; it doesn't remove it."] },
+
+  { s: 8, topic: "Z-thru", type: "mc",
+    q: "How does z-thru differ from fisheye techniques?",
+    opts: ["It adds or removes layers across the whole picture", "It magnifies one region and compresses the rest", "It wraps the information around two uprights", "It shows off-screen items as circular arcs"],
+    ans: 0,
+    why: "Instead of focusing on a region, z-thru adds or removes layers of information, such as airways, restricted zones and elevation. One change affects the entire picture at once and in the same way.",
+    notes: [null, "That's a fisheye, which focuses on a region.", "That's the bifocal display.", "That's the halo technique."] },
+
+  { s: 8, topic: "Implicit context", type: "mc",
+    q: "On a small handheld map, red arcs appear at the screen edges. What do they tell the user?",
+    opts: ["Where off-screen items are, from each arc's center", "Which items the user has already visited", "How far the map has been distorted at the edges", "Which map layers are currently turned off"],
+    ans: 0,
+    why: "In the halo technique, a circle is centered on each off-screen item, just big enough to cross into the display. From the arc's curve, the user estimates where its center (the item) lies.",
+    notes: [null, "The arcs show location, not visit history.", "There's no distortion; the arcs add context.", "Turning layers on and off is z-thru, not the halo."] }
+];
+
+// ---------- Added from Quizzes 6–11 ----------
+QUESTIONS.push(
+  { s: 1, topic: "Large data techniques", type: "mc",
+    q: "Which technique is best suited to a dataset of more than 10,000 items?",
+    ctx: `<p>Query: <code>(20, 4, 56, 5)</code>. No item matches exactly. Nearby items:</p><pre><code>(19, 4, 55, 6)
+(17, 4, 56, 5)
+(20, 7, 56, 5)</code></pre>`,
+    opts: ["Visualization of relevance", "Chernoff faces", "Star plots", "Parallel coordinate plots"],
+    ans: 0,
+    why: "Visualization of relevance computes the distance between the query and every item, treats relevance as the inverse of that distance, and displays the result at pixel level. Each item needs only a pixel, so it scales to tens of thousands of items.",
+    notes: [null,
+      "A face is a full glyph per object. Ten thousand faces can't be drawn or compared on one screen.",
+      "A star plot is a full glyph per object, so it runs out of space long before 10,000 items.",
+      "With thousands of objects, the polylines pile on top of each other. Large PCPs need extra treatment, as the Information Mural examples show."] },
+
+  { s: 1, topic: "Unbiased attribute views", type: "msq",
+    q: "Which tools do not emphasize one data attribute over another, giving an unbiased view suited to statistical analysis? Select all that apply.",
+    opts: ["Parallel coordinate plots", "Attribute Explorer", "Star plots", "Chernoff faces"],
+    ans: [0, 1],
+    why: "A parallel coordinate plot gives every attribute its own identical axis, and the Attribute Explorer gives every attribute its own histogram. No attribute gets a more prominent encoding than another. Glyphs map attributes to visually unequal features.",
+    notes: ["Correct: every attribute has an equal, parallel axis.",
+      "Correct: every attribute has its own histogram of equal standing, linked by brushing.",
+      "A star plot's overall shape is what we see, and it depends on spoke order and neighboring values, so some attributes stand out more than others.",
+      "Facial features differ in how strongly we notice them. An attribute mapped to mouth shape gets more attention than one mapped to ear size."] },
+
+  { s: 1, topic: "Object vs attribute visibility", type: "msq",
+    q: "Which representations have attribute visibility (are attribute-centric)? Select all that apply.",
+    opts: ["Parallel coordinate plots", "Attribute Explorer", "Star plots", "Multidimensional icons"],
+    ans: [0, 1],
+    why: "With attribute visibility, the values of one attribute across all objects are easy to see. A parallel coordinate plot puts each attribute on its own axis, and the Attribute Explorer gives each attribute its own histogram. Star plots and icons wrap each object into one shape instead (object visibility).",
+    notes: ["Correct: each axis shows one attribute across every object.",
+      "Correct: each histogram shows one attribute across every object.",
+      "Star plots are object-centric: one star per object.",
+      "Icons are object-centric: one icon per object, such as a dwelling."] },
+
+  { s: 2, topic: "Color schemes", type: "mc",
+    q: "Which color scheme can present the fewest categories before viewers lose the ability to tell them apart?",
+    opts: ["Gray scale", "Full spectral scale", "Double-ended, multiple-hue scale", "Single-sequence, part-spectral scale"],
+    ans: 0,
+    why: "Gray scale varies only lightness, so only a few steps remain distinguishable. Schemes that add hue, like spectral or double-ended scales, can separate more categories.",
+    notes: [null, "A full spectrum offers many distinguishable hues; its problem is ordering, not count.", "Two hues plus lightness give many levels; this scheme handles a large number of categories.", "Adding part of the spectrum gives more distinguishable steps than gray alone."] },
+
+  { s: 3, topic: "Graph drawing goals", type: "msq",
+    q: "Which graph drawing goals does the famous London Underground map use? Select all that apply.",
+    opts: ["Reduce bending of the links", "Reduce link length variation", "Reduce intersections"],
+    ans: [0, 1],
+    why: "The Underground map trades geographic accuracy for readability: lines are straightened into a few directions (fewer bends) and stations are spaced evenly (less variation in link length). Crossings remain, because the lines really do cross at interchanges.",
+    notes: ["Correct: routes are drawn as straight segments with few changes of direction.",
+      "Correct: stations are evenly spaced, regardless of real distances.",
+      "The lines genuinely cross at interchange stations, so crossings are kept, not reduced."] },
+
+  { s: 3, topic: "Graph storage", type: "mc",
+    q: "What is the best way to store a graph in a database?",
+    opts: ["A table of edges with two columns, FROM and TO", "The full adjacency matrix", "The adjacency list", "A Venn diagram of the nodes"],
+    ans: 0,
+    why: "An edge table stores one row per link in two fixed columns. It grows only with the number of links and fits a table's fixed structure, and either representation can be rebuilt from it.",
+    notes: [null,
+      "A matrix stores a cell for every pair of nodes, mostly zeros for sparse graphs.",
+      "Each node's list has a different length, which doesn't fit a table's fixed columns.",
+      "A Venn diagram is a visualization of set membership, not a storage format."] },
+
+  { s: 3, topic: "Graph drawing goals", type: "mc",
+    q: "Which of the following is NOT an issue when building a graph visualization?",
+    opts: ["Clearly showing the level of each node", "Reducing intersections of nodes and links", "Reducing variation of link lengths", "Reducing the total bends of links"],
+    ans: 0,
+    why: "The three graph drawing goals are reducing intersections, link length variation and link bends. Levels only exist in trees with a root; a general graph has no levels to show.",
+    notes: [null, "This is one of the three graph drawing goals.", "This is one of the three graph drawing goals.", "This is one of the three graph drawing goals."] },
+
+  { s: 4, topic: "Stretched-out graphs", type: "msq",
+    q: "Which graph drawing goals can be easily satisfied by stretching out a graph, repeating the node for an entity as many times as needed? Select all that apply.",
+    opts: ["Reduce link intersection", "Reduce variation of link lengths", "Reduce link bending", "Show each entity only once"],
+    ans: [0, 1, 2],
+    why: "Repeating nodes frees the layout: each link can be drawn between copies placed where it's convenient, so links can be straight, short and similar in length, without crossing other links. The price is that an entity appears many times.",
+    notes: ["Correct: copies can be placed so links don't cross each other.",
+      "Correct: copies can be placed close together, so links stay similarly short.",
+      "Correct: with free placement of copies, every link can be a straight line.",
+      "Stretching out does the opposite: it repeats an entity's node many times."] },
+
+  { s: 4, topic: "UpSet", type: "msq",
+    q: "An UpSet view shows three intersecting sets, A, B and C. How is the entire set A shown? Select all that apply.",
+    opts: ["Large black circle on A", "Small black circle on A", "Small black circle on B", "Small black circle on C"],
+    ans: [0, 2, 3],
+    why: "UpSet aggregates set membership into a matrix of circles. All of set A is its own large circle plus the regions it shares with the other sets, which appear as small circles on B and on C. Together they account for every member of A.",
+    notes: ["Correct: the large circle on A marks set A itself.",
+      "This doesn't mark part of A as a whole; the shared regions are shown on the other sets.",
+      "Correct: A's overlap with B is part of set A.",
+      "Correct: A's overlap with C is part of set A."] },
+
+  { s: 7, topic: "Scrolling", type: "mc",
+    q: "What is true about using scrolling (on an old cellphone, without scrollbars or a touchscreen) to visualize large data sets?",
+    opts: ["There's no need to translate between overview and detail", "The context around the current item stays visible", "Data of interest is quick to find by scrolling", "Patterns across the whole data set are easy to see"],
+    ans: 0,
+    why: "Scrolling uses a single view at a single level of detail, so there's nothing to translate between. Its problems lie elsewhere: no context, slow searching and hidden patterns.",
+    notes: [null, "Scrolling hides most of the data, so there's no context.", "Finding data means scanning piece by piece, which is slow.", "You never see enough at once to spot patterns."] },
+
+  { s: 8, topic: "Comparing presentation techniques", type: "mc",
+    q: "Which pairing of a technique and its main feature is correct?",
+    opts: ["Fisheye: a single window that uses distortion", "Overview and detail: one integrated window", "DOI function: multiple separate windows", "Focus+context: separate views at two zooms"],
+    ans: 0,
+    why: "Fisheye is a single, integrated window that uses distortion. Focus+context is a single, integrated view; overview and detail uses multiple windows; the DOI function uses intrinsic importance and distance.",
+    notes: [null, "Overview and detail uses multiple windows or views.", "DOI is a function of intrinsic importance and distance, not a window layout.", "Focus+context is defined by a single, integrated view."] },
+
+  { s: 8, topic: "Types of focus+context", type: "mc",
+    q: "Which classification of these focus+context techniques is correct?",
+    ctx: `<table><caption>Types of focus+context</caption><thead><tr><th scope="col">Type</th></tr></thead><tbody><tr><td>3D, natural</td></tr><tr><td>Optical or geometric</td></tr><tr><td>DOI-based</td></tr></tbody></table>`,
+    opts: ["Cone tree: 3D. Graphical fisheye: optical. Generalized fisheye: DOI", "Cone tree: optical. Graphical fisheye: DOI. Generalized fisheye: 3D", "Cone tree: DOI. Graphical fisheye: 3D. Generalized fisheye: optical", "Cone tree: 3D. Graphical fisheye: DOI. Generalized fisheye: optical"],
+    ans: 0,
+    why: "Cone trees hide detail through natural 3D perspective. A graphical fisheye distorts X and Y geometrically, like an optical lens. A generalized fisheye filters points by their Degree of Interest.",
+    notes: [null, "Cone trees use natural 3D perspective, not a lens.", "Cone trees don't compute a DOI; the 3D view does the work.", "These two are swapped: the graphical fisheye distorts geometry, while the generalized fisheye uses DOI."] }
+);
+QUESTIONS.sort((a, b) => a.s - b.s);
+
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const stage = $("stage");
+  const secById = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
+  QUESTIONS.forEach((q, i) => q.id = i);
+  const LETTERS = "ABCDEFGH";
+  const TYPE_LABEL = { mc: "Multiple choice", tf: "True or false", msq: "Select all that apply" };
+
+  const state = {
+    round: "main",          // "main" | "remed"
+    roundNo: 0,
+    order: [],              // question ids for current round
+    idx: 0,
+    results: {},            // id -> {chosen, correct} for current round
+    mainResults: null,      // saved results from full review
+    misses: {},             // topic key -> {topic, section, count}
+    introduced: new Set(),
+    shuffle: false,
+    answered: false
+  };
+
+  const shuffleArr = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const canonical = ids => ids.slice().sort((a, b) => a - b);
+
+  function startRound(round, ids) {
+    state.round = round;
+    state.order = state.shuffle ? shuffleArr(ids) : canonical(ids);
+    state.idx = 0;
+    state.results = {};
+    state.answered = false;
+    if (round === "main") { state.introduced = new Set(); state.roundNo = 0; }
+    else state.roundNo += 1;
+    $("round-label").textContent = round === "main" ? "Full review" : `Remediation round ${state.roundNo}`;
+    $("subtitle").textContent = round === "main"
+      ? `${SECTIONS.length} sections, ${QUESTIONS.length} questions`
+      : `Remediation: ${ids.length} missed question${ids.length === 1 ? "" : "s"}`;
+    renderQuestion();
+    updateDash();
+  }
+
+  function isCorrect(q, chosen) {
+    if (q.type === "msq") {
+      const a = q.ans.slice().sort().join(), c = chosen.slice().sort().join();
+      return a === c;
+    }
+    return chosen[0] === q.ans;
+  }
+  const correctSet = q => q.type === "msq" ? q.ans : [q.ans];
+  const optList = (q, idxs) => idxs.length ? idxs.map(i => q.opts[i]).join("; ") : "No option selected";
+  const dispLetter = i => LETTERS[state.perm.indexOf(i)];
+  const optListLettered = (q, idxs) => idxs.slice().sort((a, b) => state.perm.indexOf(a) - state.perm.indexOf(b)).map(i => `${dispLetter(i)}. ${q.opts[i]}`).join("; ");
+
+  function renderIntro(q) {
+    const sec = secById[q.s];
+    state.introJustAdded = null;
+    if (state.round !== "main" || state.introduced.has(sec.id)) return "";
+    state.introduced.add(sec.id);
+    state.introJustAdded = sec.id;
+    return `<section class="intro" aria-labelledby="intro-h">
+      <span class="kicker">Section ${sec.id} of ${SECTIONS.length}</span>
+      <h2 id="intro-h">${sec.name}</h2>
+      <p>${sec.intro}</p>
+      <ul class="chips" aria-label="Key terms">${sec.terms.map(t => `<li>${t}</li>`).join("")}</ul>
+    </section>`;
+  }
+
+  function renderQuestion() {
+    const q = QUESTIONS[state.order[state.idx]];
+    const sec = secById[q.s];
+    const inputType = q.type === "msq" ? "checkbox" : "radio";
+    const num = state.idx + 1, total = state.order.length;
+    const base = q.opts.map((_, i) => i);
+    state.perm = q.type === "tf" ? base : shuffleArr(base);
+    stage.innerHTML = `${renderIntro(q)}
+    <article class="card enter" aria-labelledby="qtext">
+      <div class="meta">
+        <span class="badge">Section ${sec.id}</span>
+        <span class="topic">${q.topic}</span>
+        <span class="qtype">${TYPE_LABEL[q.type]}, ${num} of ${total}</span>
+      </div>
+      <h2 class="qtext" id="qtext">${q.q}</h2>
+      ${q.ctx ? `<div class="ctx" role="group" aria-label="Reference material"><span class="ctx-label">Reference</span>${q.ctx}</div>` : ""}
+      <div id="qform">
+        <fieldset id="fs">
+          <legend>${q.type === "msq" ? "Select every correct option" : "Choose one answer"}</legend>
+          <div class="opts">
+            ${state.perm.map((i, p) => `<label class="opt" data-i="${i}">
+              <input type="${inputType}" name="opt" value="${i}">
+              <span class="letter" aria-hidden="true">${LETTERS[p]}</span>
+              <span class="txt">${q.opts[i]}</span>
+              <span class="mark" aria-hidden="true"></span>
+            </label>`).join("")}
+          </div>
+        </fieldset>
+        <div class="actions">
+          <button type="button" class="btn" id="submit" disabled>Check answer</button>
+          <span class="hint" id="hint">${q.type === "msq" ? "More than one may be correct" : ""}</span>
+        </div>
+      </div>
+      <div id="fb-slot"></div>
+    </article>`;
+    state.answered = false;
+    const form = $("qform");
+    const sync = () => { $("submit").disabled = !form.querySelector("input:checked"); };
+    form.addEventListener("change", sync);
+    form.addEventListener("input", sync);
+    form.addEventListener("click", () => setTimeout(sync, 0));
+    $("submit").addEventListener("click", () => { if (!state.answered) submitAnswer(q); });
+    updateStrip();
+  }
+
+  function submitAnswer(q) {
+    const form = $("qform");
+    const chosen = [...form.querySelectorAll("input:checked")].map(x => +x.value);
+    if (!chosen.length) return;
+    const ok = isCorrect(q, chosen);
+    state.answered = true;
+    state.results[q.id] = { chosen, correct: ok };
+    form.classList.add("locked");
+    $("fs").disabled = true;
+
+    const right = correctSet(q);
+    form.querySelectorAll(".opt").forEach(lab => {
+      const i = +lab.dataset.i, mark = lab.querySelector(".mark");
+      const picked = chosen.includes(i), isRight = right.includes(i);
+      if (isRight) { lab.classList.add("is-correct"); mark.textContent = picked ? "✓ your answer" : "✓ correct"; }
+      else if (picked) { lab.classList.add("is-wrong"); mark.textContent = "✗ your answer"; }
+      // text alternative for screen readers
+      const sr = document.createElement("span"); sr.className = "sr-only";
+      sr.textContent = isRight ? (picked ? " (correct, your answer)" : " (correct answer)") : (picked ? " (incorrect, your answer)" : "");
+      lab.querySelector(".txt").appendChild(sr);
+    });
+
+    if (!ok) {
+      const key = q.s + "|" + q.topic;
+      state.misses[key] = state.misses[key] || { topic: q.topic, section: q.s, count: 0 };
+      state.misses[key].count++;
+      state.lastMiss = key;
+    }
+
+    // misconception notes: options picked wrongly, or correct ones missed (msq)
+    let misHTML = "";
+    if (!ok) {
+      const errs = state.perm.filter(i => chosen.includes(i) !== right.includes(i)).filter(i => q.notes && q.notes[i]);
+      if (errs.length) {
+        misHTML = `<div class="mis"><h4>The misconception</h4><ul>${errs.map(i => {
+          const how = chosen.includes(i) ? "You chose" : "You missed";
+          return `<li><b>${how} ${dispLetter(i)}:</b> ${q.notes[i]}</li>`;
+        }).join("")}</ul></div>`;
+      }
+    }
+
+    const last = state.idx === state.order.length - 1;
+    $("fb-slot").innerHTML = `<div class="fb ${ok ? "ok" : "bad"}" role="region" aria-labelledby="fb-h">
+        <h3 id="fb-h" tabindex="-1">${ok ? "Correct" : "Not quite"}</h3>
+        ${ok ? "" : `<p class="answer">Correct answer: ${optListLettered(q, right)}</p>`}
+        <p>${q.why}</p>
+        ${misHTML}
+      </div>
+      <div class="actions"><button type="button" class="btn" id="next">${last ? "See results" : "Next question"}</button></div>`;
+    $("submit").hidden = true; $("hint").hidden = true;
+    $("next").addEventListener("click", next);
+    $("fb-h").focus({ preventScroll: true });
+    $("fb-h").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+    $("announce").textContent = ok ? "Correct." : "Incorrect.";
+    updateDash();
+  }
+
+  function next() {
+    if (state.idx < state.order.length - 1) {
+      state.idx++;
+      renderQuestion();
+      updateDash();
+      $("main").focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      document.querySelector(".qtext").setAttribute("tabindex", "-1");
+      document.querySelector(".qtext").focus({ preventScroll: true });
+    } else {
+      renderSummary();
+    }
+  }
+
+  function updateDash() {
+    const vals = Object.values(state.results);
+    const ok = vals.filter(v => v.correct).length, bad = vals.length - ok;
+    const total = state.order.length, done = vals.length;
+    $("s-ok").textContent = ok;
+    $("s-bad").textContent = bad;
+    $("s-pct").textContent = done ? Math.round(ok / done * 100) + "%" : "–";
+    $("s-left").textContent = total - done;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    $("pfill").style.width = pct + "%";
+    $("pbar").setAttribute("aria-valuemax", total);
+    $("pbar").setAttribute("aria-valuenow", done);
+    $("pbar").setAttribute("aria-valuetext", `${done} of ${total} answered`);
+    $("p-done").textContent = `${done} of ${total} answered`;
+    $("p-pct").textContent = pct + "%";
+    updateStrip();
+    updateDef();
+  }
+
+  function updateStrip() {
+    $("strip").innerHTML = state.order.map((id, i) => {
+      const r = state.results[id];
+      const cls = r ? (r.correct ? "ok" : "bad") : (i === state.idx ? "now" : "");
+      return `<li class="${cls}"></li>`;
+    }).join("");
+  }
+
+  function updateDef() {
+    const entries = Object.entries(state.misses).sort((a, b) => b[1].count - a[1].count || a[1].section - b[1].section);
+    if (!entries.length) { $("def").hidden = true; return; }
+    $("def").hidden = false;
+    $("def-list").innerHTML = entries.map(([k, m]) =>
+      `<li class="${k === state.lastMiss ? "flash" : ""}"><span>${m.topic}<span class="tsec">Section ${m.section}: ${secById[m.section].name}</span></span><span class="count" aria-label="missed ${m.count} time${m.count === 1 ? "" : "s"}">×${m.count}</span></li>`
+    ).join("");
+    state.lastMiss = null;
+  }
+
+  function renderSummary() {
+    const ids = state.order;
+    const vals = ids.map(id => state.results[id]);
+    const ok = vals.filter(v => v && v.correct).length;
+    const pct = Math.round(ok / ids.length * 100);
+    const missedIds = ids.filter(id => !state.results[id].correct);
+    if (state.round === "main") state.mainResults = { ...state.results };
+
+    // section breakdown
+    const secRows = SECTIONS.map(sec => {
+      const inSec = ids.filter(id => QUESTIONS[id].s === sec.id);
+      if (!inSec.length) return "";
+      const c = inSec.filter(id => state.results[id].correct).length;
+      const p = Math.round(c / inSec.length * 100);
+      return `<li class="sec-row"><span>Section ${sec.id}: ${sec.name}</span><span class="score">${c}/${inSec.length} (${p}%)</span>
+        <div class="bar" role="img" aria-label="${p}% correct"><span style="width:${p}%"></span></div></li>`;
+    }).join("");
+
+    const missedHTML = missedIds.slice().sort((a, b) => a - b).map(id => {
+      const q = QUESTIONS[id], r = state.results[id];
+      return `<details><summary>${q.q}<span class="tsec">Section ${q.s}: ${q.topic}</span></summary>
+        <dl><dt>Your answer</dt><dd class="yours">${optList(q, r.chosen)}</dd>
+        <dt>Correct</dt><dd class="right">${optList(q, correctSet(q))}</dd>
+        <dt>Why</dt><dd>${q.why}</dd></dl></details>`;
+    }).join("");
+
+    const title = state.round === "main" ? "Review complete" : `Remediation round ${state.roundNo} complete`;
+    stage.innerHTML = `<article class="card enter summary" aria-labelledby="sum-h">
+      <h2 id="sum-h" tabindex="-1">${title}</h2>
+      <p class="big">${pct}%</p>
+      <p>${ok} of ${ids.length} correct${missedIds.length ? `, ${missedIds.length} to review.` : ". Nothing left to review."}</p>
+      <h3 class="section-h">By section</h3>
+      <ul class="sec-list">${secRows}</ul>
+      ${missedIds.length ? `<h3 class="section-h">Missed questions</h3><div class="missed">${missedHTML}</div>` : ""}
+      <div class="actions" style="margin-top:1.6rem">
+        ${missedIds.length ? `<button type="button" class="btn" id="remed">Replay ${missedIds.length} missed question${missedIds.length === 1 ? "" : "s"}</button>` : ""}
+        <button type="button" class="btn ghost" id="restart">Restart full review</button>
+      </div>
+    </article>`;
+    if (missedIds.length) $("remed").addEventListener("click", () => startRound("remed", missedIds));
+    $("restart").addEventListener("click", () => { state.misses = {}; startRound("main", QUESTIONS.map(q => q.id)); });
+    $("s-left").textContent = 0;
+    $("strip").querySelectorAll(".now").forEach(n => n.classList.remove("now"));
+    $("sum-h").focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  }
+
+  // Shuffle toggle: reorders questions not yet reached in the current round
+  $("shuffle").addEventListener("click", () => {
+    state.shuffle = !state.shuffle;
+    $("shuffle").setAttribute("aria-pressed", String(state.shuffle));
+    if (!document.getElementById("qform")) return; // on summary: applies to next round
+    const keep = state.answered ? state.idx + 1 : state.idx;
+    const head = state.order.slice(0, keep);
+    const tail = state.order.slice(keep);
+    state.order = head.concat(state.shuffle ? shuffleArr(tail) : canonical(tail));
+    if (!state.answered) { if (state.introJustAdded) state.introduced.delete(state.introJustAdded); renderQuestion(); } else updateStrip();
+    updateDash();
+    $("announce").textContent = state.shuffle ? "Shuffle on. Remaining questions randomized." : "Shuffle off. Remaining questions in section order.";
+  });
+
+  startRound("main", QUESTIONS.map(q => q.id));
+})();
+</script>
+</body>
+</html>
